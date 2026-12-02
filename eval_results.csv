@@ -1,0 +1,4 @@
+topic,ok,latency_s,score,urls_total,urls_grounded,error
+Impact of AI on renewable energy forecasting,True,134.25,2.0,0,0,
+Current state of quantum error correction,True,131.45,8.0,0,0,
+How retrieval-augmented generation reduces LLM hallucinations,False,228.87,,,,APIConnectionError: Connection error.

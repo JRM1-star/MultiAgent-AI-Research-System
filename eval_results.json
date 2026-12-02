@@ -1,0 +1,46 @@
+{
+  "summary": {
+    "runs": 3,
+    "succeeded": 2,
+    "failed": 1,
+    "latency_avg_s": 132.8,
+    "latency_median_s": 132.8,
+    "latency_p95_s": 134.2,
+    "score_avg": 5.0,
+    "score_distribution": {
+      "2.0": 1,
+      "8.0": 1
+    },
+    "urls_total": 0,
+    "urls_grounded": 0,
+    "url_grounding_rate": null,
+    "reports_all_urls_grounded": null,
+    "reports_without_urls": 2
+  },
+  "rows": [
+    {
+      "topic": "Impact of AI on renewable energy forecasting",
+      "ok": true,
+      "latency_s": 134.25,
+      "score": 2.0,
+      "urls_total": 0,
+      "urls_grounded": 0,
+      "ungrounded": []
+    },
+    {
+      "topic": "Current state of quantum error correction",
+      "ok": true,
+      "latency_s": 131.45,
+      "score": 8.0,
+      "urls_total": 0,
+      "urls_grounded": 0,
+      "ungrounded": []
+    },
+    {
+      "topic": "How retrieval-augmented generation reduces LLM hallucinations",
+      "ok": false,
+      "latency_s": 228.87,
+      "error": "APIConnectionError: Connection error."
+    }
+  ]
+}
