@@ -6,8 +6,9 @@
 [![Groq](https://img.shields.io/badge/inference-Groq-orange)](https://groq.com/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-An automated research pipeline that searches the web, scrapes the most relevant source, and produces a structured, critiqued report. LangChain agents and chains drive it, Groq provides inference, and a Streamlit UI sits on top.
 **Live demo:** https://multiagent-ai-research-system1.streamlit.app/
+
+An automated research pipeline that searches the web, scrapes the most relevant source, and produces a structured, critiqued report. LangChain agents and chains drive it, Groq provides inference, and a Streamlit UI sits on top.
 
 ## Features
 
