@@ -1,6 +1,7 @@
 import streamlit as st
 import time
-from agents import build_reader_agent, build_search_agent, writer_chain, critic_chain
+from export import markdown_to_pdf
+from pipeline import RateLimitError, run_research_pipeline
 
 # ── Page config ──────────────────────────────────────────────────────────────
 st.set_page_config(
@@ -376,8 +377,6 @@ with col_pipeline:
         if not r:
             return "waiting"
         steps = ["search", "reader", "writer", "critic"]
-        idx = steps.index(step)
-        completed = list(r.keys())
         # figure out which steps are done
         if step in r:
             return "done"
@@ -403,57 +402,34 @@ if run_btn:
         st.session_state.running = True
         st.session_state.done = False
         st.rerun()
-
 if st.session_state.running and not st.session_state.done:
-    results = {}
     topic_val = st.session_state.topic_input
+    succeeded = False
+    try:
+        with st.status("Running research pipeline...", expanded=True) as status:
+            def on_progress(step, message):
+                st.write(f"**Step {step}/4** - {message}")
 
-    # ── Step 1: Search ──
-    with st.spinner("🔍  Search Agent is working…"):
-        search_agent = build_search_agent()
-        sr = search_agent.invoke({
-            "messages": [("user", f"Find recent, reliable and detailed information about: {topic_val}")]
-        })
-        results["search"] = sr["messages"][-1].content
-        st.session_state.results = dict(results)
-    st.rerun() if False else None   # keep inline for now
-
-    # ── Step 2: Reader ──
-    with st.spinner("📄  Reader Agent is scraping top resources…"):
-        reader_agent = build_reader_agent()
-        rr = reader_agent.invoke({
-            "messages": [("user",
-                f"Based on the following search results about '{topic_val}', "
-                f"pick the most relevant URL and scrape it for deeper content.\n\n"
-                f"Search Results:\n{results['search'][:800]}"
-            )]
-        })
-        results["reader"] = rr["messages"][-1].content
-        st.session_state.results = dict(results)
-
-    # ── Step 3: Writer ──
-    with st.spinner("✍️  Writer is drafting the report…"):
-        research_combined = (
-            f"SEARCH RESULTS:\n{results['search']}\n\n"
-            f"DETAILED SCRAPED CONTENT:\n{results['reader']}"
-        )
-        results["writer"] = writer_chain.invoke({
-            "topic": topic_val,
-            "research": research_combined
-        })
-        st.session_state.results = dict(results)
-
-    # ── Step 4: Critic ──
-    with st.spinner("🧐  Critic is reviewing the report…"):
-        results["critic"] = critic_chain.invoke({
-            "report": results["writer"]
-        })
-        st.session_state.results = dict(results)
-
+            state = run_research_pipeline(topic_val, progress=on_progress)
+            status.update(label="Done (served from cache)" if state.get("cached") else "Done", state="complete")
+        st.session_state.results = {
+            "search": state["search_results"],
+            "reader": state["reader_results"],
+            "writer": state["report"],
+            "critic": state["critic_result"],
+            "meta": {"cached": state.get("cached", False), "total": state.get("total_seconds")},
+        }
+        succeeded = True
+    except RateLimitError as e:
+        st.warning(str(e))
+        st.session_state.results = {}
+    except Exception as e:
+        st.error(f"Pipeline failed: {e}")
+        st.session_state.results = {}
     st.session_state.running = False
     st.session_state.done = True
-    st.rerun()
-
+    if succeeded:  # rerun refreshes the step cards; skipped on errors so the message stays visible
+        st.rerun()
 
 # ── Results display ───────────────────────────────────────────────────────────
 r = st.session_state.results
@@ -483,12 +459,18 @@ if r:
         st.markdown("</div>", unsafe_allow_html=True)
 
         # Download
-        st.download_button(
-            label="⬇  Download Report (.md)",
-            data=r["writer"],
-            file_name=f"research_report_{int(time.time())}.md",
-            mime="text/markdown",
-        )
+        try:
+            st.download_button(
+                label="⬇  Download Report (.pdf)",
+                data=markdown_to_pdf(r["writer"], title=st.session_state.topic_input or "Research Report"),
+                file_name=f"research_report_{int(time.time())}.pdf",
+                mime="application/pdf",
+            )
+        except Exception:
+            st.caption("PDF export unavailable for this report.")
+        meta = r.get("meta") or {}
+        if meta.get("total"):
+            st.caption(f"⏱ {meta['total']}s" + (" · served from cache" if meta.get("cached") else ""))
 
     # Critic feedback
     if "critic" in r:

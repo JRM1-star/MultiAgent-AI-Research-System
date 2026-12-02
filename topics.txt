@@ -1,0 +1,20 @@
+Impact of AI on renewable energy forecasting
+Current state of quantum error correction
+How retrieval-augmented generation reduces LLM hallucinations
+India's semiconductor manufacturing initiatives
+Recent advances in solid-state batteries
+Effects of remote work on productivity
+CRISPR gene editing recent clinical trials
+Large language model evaluation benchmarks and their limits
+Global electric vehicle adoption trends
+Cybersecurity risks of AI agents
+Microplastics and human health research
+Progress in nuclear fusion energy
+Rise of small language models for on-device AI
+Climate change impact on Indian monsoon patterns
+MLOps best practices for model monitoring
+Open-source vs proprietary LLMs for enterprises
+Digital public infrastructure in India (UPI, ONDC)
+Advances in protein structure prediction
+Vector databases comparison for production RAG
+Ethical concerns around AI-generated content
