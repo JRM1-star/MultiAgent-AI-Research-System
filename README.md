@@ -7,8 +7,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 An automated research pipeline that searches the web, scrapes the most relevant source, and produces a structured, critiqued report. LangChain agents and chains drive it, Groq provides inference, and a Streamlit UI sits on top.
-
-<!-- TODO: add after deploying -> **Live demo:** https://your-app.streamlit.app -->
+**Live demo:** https://multiagent-ai-research-system1.streamlit.app/
 
 ## Features
 
